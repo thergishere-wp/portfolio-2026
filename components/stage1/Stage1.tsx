@@ -17,7 +17,9 @@ import { StepDriver } from "@/lib/step-driver";
 import { useNear } from "@/lib/useNear";
 import { useStageLayout } from "@/lib/useStageLayout";
 import { usePrefersReducedMotion } from "@/lib/useReducedMotion";
+import { useCompact } from "@/lib/useCompact";
 import { hasWebGL, whenIdle } from "@/lib/webgl";
+import { MobileStage } from "../mobile/MobileStage";
 import { ReposWindow } from "../stage3/ReposWindow";
 import { Stage3Static } from "../stage3/Stage3Static";
 import stage3Styles from "../stage3/Stage3.module.css";
@@ -334,8 +336,21 @@ function StaticStage() {
 
 export function Stage1() {
   const reduced = usePrefersReducedMotion();
+  const compact = useCompact();
   const [noWebGL, setNoWebGL] = useState(false);
   const markUnsupported = useCallback(() => setNoWebGL(true), []);
+
+  // Tell the stylesheet which layout is showing, and that the page has been
+  // hydrated (until then a phone hides the server-rendered wide layout, see
+  // globals.css). Kept in step if the device is rotated across the breakpoint.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (compact) root.dataset.compact = "1";
+    else delete root.dataset.compact;
+    root.dataset.hydrated = "1";
+  }, [compact]);
+
+  if (compact) return <MobileStage />;
   return reduced || noWebGL ? (
     <StaticStage />
   ) : (

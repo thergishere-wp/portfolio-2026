@@ -8,6 +8,7 @@ import {
   lightAt,
   resetLight,
 } from "@/lib/room-light";
+import { useCompact } from "@/lib/useCompact";
 import { usePrefersReducedMotion } from "@/lib/useReducedMotion";
 import { Dust } from "./Dust";
 import styles from "./Room.module.css";
@@ -93,12 +94,17 @@ function Leaves({ leaves, className }: { leaves: Leaf[]; className: string }) {
  */
 export function Room() {
   const beamRef = useRef<HTMLDivElement>(null);
-  const reduced = usePrefersReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
+  const compact = useCompact();
+  // The beam, leaves and dust stay out of the compact layout's way, but the
+  // time-of-day light still applies (see the effect below).
+  const reduced = reducedMotion;
+  const still = reducedMotion || compact;
 
   useGSAP(
     () => {
       const beam = beamRef.current;
-      if (!beam || reduced) return;
+      if (!beam || still) return;
 
       const toX = gsap.quickTo(beam, "x", { duration: 1.6, ease: "power3" });
       const toY = gsap.quickTo(beam, "y", { duration: 1.6, ease: "power3" });
@@ -110,7 +116,7 @@ export function Room() {
       window.addEventListener("pointermove", onMove);
       return () => window.removeEventListener("pointermove", onMove);
     },
-    { dependencies: [reduced] },
+    { dependencies: [still] },
   );
 
   // Time-of-day light, written to CSS variables the whole page can read.
@@ -131,7 +137,7 @@ export function Room() {
       <div className={styles.cove} />
       <div ref={beamRef} className={styles.beam}>
         <div className={styles.sun} />
-        {reduced ? null : (
+        {still ? null : (
           <div className={styles.fx}>
             <Leaves leaves={BRANCH_A} className={styles.leavesA} />
             <Leaves leaves={BRANCH_B} className={styles.leavesB} />

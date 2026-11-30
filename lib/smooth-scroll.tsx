@@ -9,6 +9,7 @@ import {
 } from "react";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { useCompact } from "@/lib/useCompact";
 import { usePrefersReducedMotion } from "@/lib/useReducedMotion";
 
 const LenisContext = createContext<Lenis | null>(null);
@@ -26,11 +27,14 @@ export function unlockScroll(lenis: Lenis | null): void {
 
 /**
  * Lenis driven from gsap.ticker and forwarded to ScrollTrigger. Scrolling is
- * locked until the intro calls unlockScroll(). Under prefers-reduced-motion
- * there is no smooth scroll and no lock: the page scrolls natively.
+ * locked until the intro calls unlockScroll(). Under prefers-reduced-motion,
+ * and in the compact (phone) layout, there is no smooth scroll and no lock: the
+ * page scrolls natively, the way a phone's own momentum expects.
  */
 export function SmoothScroll({ children }: { children: ReactNode }) {
-  const reduced = usePrefersReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
+  const compact = useCompact();
+  const reduced = reducedMotion || compact;
   const [lenis, setLenis] = useState<Lenis | null>(null);
 
   useEffect(() => {

@@ -5,6 +5,7 @@ import { RgMark } from "@/components/chrome/RgMark";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { setIntroState } from "@/lib/intro-state";
 import { unlockScroll, useLenis } from "@/lib/smooth-scroll";
+import { useCompact } from "@/lib/useCompact";
 import { usePrefersReducedMotion } from "@/lib/useReducedMotion";
 import styles from "./Intro.module.css";
 
@@ -49,7 +50,10 @@ function markIntroSeen(): void {
  * under reduced motion.
  */
 export function Intro() {
-  const reduced = usePrefersReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
+  // The compact layout has no iMac to switch on, so no intro either.
+  const compact = useCompact();
+  const reduced = reducedMotion || compact;
   const lenis = useLenis();
   const lenisRef = useRef(lenis);
   const loaderRef = useRef<HTMLDivElement>(null);
@@ -206,7 +210,7 @@ export function Intro() {
   if (reduced) return null;
 
   return (
-    <div ref={loaderRef} className={styles.loader} aria-hidden="true">
+    <div ref={loaderRef} className={styles.loader} aria-hidden="true" data-wide-only>
       <RgMark ref={markRef} className={styles.mark} />
     </div>
   );

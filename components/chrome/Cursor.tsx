@@ -42,7 +42,7 @@ export function Cursor() {
   }, []);
 
   return (
-    <div ref={ref} className={styles.cursor} aria-hidden="true">
+    <div ref={ref} className={styles.cursor} aria-hidden="true" data-wide-only>
       <span>OPEN</span>
     </div>
   );
