@@ -13,6 +13,7 @@ import {
   type SectionId,
 } from "@/lib/scroll-targets";
 import { useLenis } from "@/lib/smooth-scroll";
+import { useCompact } from "@/lib/useCompact";
 import { usePrefersReducedMotion } from "@/lib/useReducedMotion";
 import styles from "./SideNav.module.css";
 
@@ -30,6 +31,7 @@ const LABELS: Record<SectionId, string> = {
 export function SideNav() {
   const lenis = useLenis();
   const reduced = usePrefersReducedMotion();
+  const compact = useCompact();
   const { unlocked } = useIntroState();
   const [active, setActive] = useState<SectionId | null>(null);
 
@@ -57,13 +59,15 @@ export function SideNav() {
   };
 
   // Reduced motion shows plain static sections; there is nothing to jump to.
-  if (reduced) return null;
+  // The compact layout has its own header nav.
+  if (reduced || compact) return null;
 
   return (
     <nav
       className={cn(styles.nav, unlocked && styles.show)}
       aria-label="Sections"
       inert={!unlocked}
+      data-wide-only
     >
       {SECTION_ORDER.map((id) => (
         <button

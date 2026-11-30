@@ -1,15 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { projects, projectsAct, type ProjectDemo } from "@/content/projects";
+import { projects, projectsAct } from "@/content/projects";
 import { INNER_PX, type FoldRig } from "@/lib/fold-rig";
 import { gsap } from "@/lib/gsap";
-import {
-  attachProductDemo,
-  greetProductDemo,
-  setProductDemoActive,
-  useProductDemo,
-} from "@/lib/product-demo";
+import { setProductDemoActive } from "@/lib/product-demo";
+import { DemoFrame } from "./DemoFrame";
 import { useBangkokTime } from "@/lib/time";
 import { FRAME_SANDBOX } from "../stage1/projects/frame";
 import type { ScreenMetrics } from "../stage3/phone-geometry";
@@ -41,50 +37,6 @@ function LiveFrame({ url, title }: { url: string; title: string }) {
         timer.current = window.setTimeout(() => setShown(true), SETTLE_MS);
       }}
       // Runtime value: the fade-in once the page has loaded and settled.
-      style={{ opacity: shown ? 1 : 0 }}
-    />
-  );
-}
-
-/**
- * A project's own demo player (its /embed/demo route). Unlike LiveFrame it
- * fades in on the embed's `ready` message, not on the load event: a blocked or
- * missing embed still fires `load`, and must leave the poster showing. Without
- * `ready` within FALLBACK_MS the poster simply stays.
- *
- * No referrerPolicy here: the embed checks who is framing it.
- */
-function DemoFrame({ demo, title }: { demo: ProjectDemo; title: string }) {
-  const ref = useRef<HTMLIFrameElement>(null);
-  const { ready } = useProductDemo();
-  const [settled, setSettled] = useState(false);
-
-  useEffect(() => {
-    const frame = ref.current;
-    if (!frame) return;
-    return attachProductDemo(frame, demo.origin);
-  }, [demo.origin]);
-
-  // The first scene has painted; let it settle, then fade it over the poster.
-  useEffect(() => {
-    if (!ready) return;
-    const timer = window.setTimeout(() => setSettled(true), 250);
-    return () => {
-      window.clearTimeout(timer);
-      setSettled(false);
-    };
-  }, [ready]);
-  const shown = ready && settled;
-
-  return (
-    <iframe
-      ref={ref}
-      src={demo.phoneUrl}
-      title={title}
-      sandbox={FRAME_SANDBOX}
-      tabIndex={-1}
-      onLoad={greetProductDemo}
-      // Runtime value: the fade-in once the embed reports ready.
       style={{ opacity: shown ? 1 : 0 }}
     />
   );

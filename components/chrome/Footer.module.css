@@ -9,3 +9,12 @@
   font-size: 12px;
   color: var(--ink-3);
 }
+
+/* Phones: stacked, clear of the home indicator. */
+@media (max-width: 899px) {
+  .footer {
+    flex-direction: column;
+    gap: 6px;
+    padding: 40px max(20px, env(safe-area-inset-left)) calc(32px + env(safe-area-inset-bottom));
+  }
+}

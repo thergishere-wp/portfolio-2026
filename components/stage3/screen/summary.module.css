@@ -18,6 +18,20 @@
   display: none;
 }
 
+/* The same screen laid out in the page: natural height, no inner scroll. */
+.flow {
+  display: grid;
+  align-content: start;
+  gap: 0.8em;
+}
+
+/* In the page the range toggle is a touch target (44px). */
+.flow .toggle button {
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 1.1em;
+}
+
 .card,
 .rings {
   background: #fff;

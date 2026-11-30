@@ -7,7 +7,8 @@ import { setIslandHover } from "@/lib/island-store";
 import type { FoldRig } from "@/lib/fold-rig";
 import styles from "./screen.module.css";
 
-const ICONS: Record<SocialId, ReactNode> = {
+/** Shared with the compact layout's contact list. */
+export const SOCIAL_ICONS: Record<SocialId, ReactNode> = {
   instagram: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
       <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -119,7 +120,7 @@ export function SocialsScreen({ rig }: { rig: Pick<FoldRig, "apps"> }) {
                   : {})}
               >
                 <i className={`${styles.socialIcon} ${styles[social.id]}`}>
-                  {ICONS[social.id]}
+                  {SOCIAL_ICONS[social.id]}
                 </i>
                 <span
                   data-handle

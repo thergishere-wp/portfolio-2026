@@ -15,7 +15,7 @@ const LOCK = (
   </svg>
 );
 
-function RepoRow({ repo, now }: { repo: RepoSummary; now: number }) {
+export function RepoRow({ repo, now }: { repo: RepoSummary; now: number }) {
   const body = (
     <>
       <b>

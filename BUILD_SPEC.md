@@ -4,7 +4,7 @@ Personal portfolio for **Pasindu Mahen Walakuluarachchi**. A light "white room",
 
 **Source of truth:** `reference/prototype.html` (open it in a browser) holds the approved layout, copy and look. **Port it; don't redesign it.** Where this spec and the prototype differ, this spec wins. This round (pace, continuity, the foldable) changed the scroll model and everything below the iMac; the prototype's iPhone and glass browser window no longer exist.
 
-- Desktop-first. Mobile is out of scope for now (see the end).
+- Desktop-first. Phones and portrait tablets get their own layout (see "Mobile layout" at the end).
 - Hosting: Vercel, on the default `*.vercel.app` URL. No custom domain yet.
 - Repo: **public** GitHub repo `thergishere-wp/portfolio-2026` (the code itself is part of the portfolio).
 
@@ -200,4 +200,15 @@ Environment variables (Vercel and `.env.local`; never committed, never sent to t
 
 ## 10. Out of scope (later)
 
-Mobile layout · live chat (Supabase Realtime) · Kai-Flo fictional-data demo (`demo.kaiflo.app`) · custom domain (when bought: update the `frame-ancestors` on each project site, then add the domain in Vercel).
+Live chat (Supabase Realtime) · Kai-Flo fictional-data demo (`demo.kaiflo.app`) · custom domain (when bought: update the `frame-ancestors` on each project site, then add the domain in Vercel).
+
+## Mobile layout
+
+The pinned 3D story does not fit a phone, so below the breakpoint the page is a different, ordinary page with native scrolling.
+
+- **Breakpoint:** `lib/useCompact.ts`, `(max-width: 899px), (max-aspect-ratio: 9/10) and (max-width: 1199px)` (phones, landscape phones, portrait tablets).
+- **No flash:** the server renders the wide layout. An inline script in `app/layout.tsx` sets `html[data-compact]` before paint; `globals.css` hides `main`, `footer` and `[data-wide-only]` until `Stage1` sets `html[data-hydrated]`. `Stage1` then renders `components/mobile/MobileStage`.
+- **Left out on compact:** Lenis, the scroll lock, the intro splash, side nav, scroll hint, custom cursor, film grain, dust and leaves, the R3F canvas.
+- **Sections:** fixed header with the four anchors (active one underlined), About (hero, education, journey, right now, toolkit, résumé), Work (project cards; Kai-Flo has a tap-to-play live demo that mounts the embed's tour), Activity (the Summary screen in `layout="flow"` plus repositories), Contact (email and the five profiles).
+- **Reduced motion:** sections are simply shown; no reveal.
+- **Check:** `npm run check:mobile` (320 to 768 px wide, day and night: overflow, tap targets, leftover desktop pieces, console errors).

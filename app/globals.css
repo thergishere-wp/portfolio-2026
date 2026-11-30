@@ -73,6 +73,15 @@
   }
 }
 
+/*
+ * Phones: the server renders the wide layout, so until the page has hydrated
+ * and swapped it for the compact one (Stage1 sets data-hydrated), keep it out
+ * of sight rather than flash an iMac at a phone.
+ */
+html[data-compact]:not([data-hydrated]) :is(main, footer, [data-wide-only]) {
+  visibility: hidden;
+}
+
 /* Lenis (from lenis/dist/lenis.css, minus the iframe rule). */
 html.lenis,
 html.lenis body {
