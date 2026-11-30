@@ -63,6 +63,23 @@
   border: 0;
   background: #fff;
 }
+/* The demo keeps the embed's own 1024:762 design ratio and is centred. */
+.demoWrap {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  background: #0b0b0d;
+}
+.demo {
+  display: block;
+  aspect-ratio: 1024 / 762;
+  /* Fit inside whatever the stage leaves, whatever the footer's height. */
+  width: min(100cqw, calc(100cqh * 1024 / 762));
+  border: 0;
+  background: #0b0b0d;
+}
 .shot {
   object-fit: cover;
   object-position: top;

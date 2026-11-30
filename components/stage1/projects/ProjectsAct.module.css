@@ -138,6 +138,23 @@
   color: var(--ink-2);
 }
 
+/* The demo caption: the scene on screen, then a plain link to the real site. */
+.minic p.demoLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.demoLine a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Reduced motion: the same projects as a plain list. */
 .staticWork {
   position: relative;

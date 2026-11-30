@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { projects, projectsAct } from "@/content/projects";
+import { projects, projectsAct, type ProjectDemo } from "@/content/projects";
 import { INNER_PX, type FoldRig } from "@/lib/fold-rig";
 import { gsap } from "@/lib/gsap";
+import {
+  attachProductDemo,
+  greetProductDemo,
+  setProductDemoActive,
+  useProductDemo,
+} from "@/lib/product-demo";
 import { useBangkokTime } from "@/lib/time";
 import { FRAME_SANDBOX } from "../stage1/projects/frame";
 import type { ScreenMetrics } from "../stage3/phone-geometry";
@@ -40,6 +46,50 @@ function LiveFrame({ url, title }: { url: string; title: string }) {
   );
 }
 
+/**
+ * A project's own demo player (its /embed/demo route). Unlike LiveFrame it
+ * fades in on the embed's `ready` message, not on the load event: a blocked or
+ * missing embed still fires `load`, and must leave the poster showing. Without
+ * `ready` within FALLBACK_MS the poster simply stays.
+ *
+ * No referrerPolicy here: the embed checks who is framing it.
+ */
+function DemoFrame({ demo, title }: { demo: ProjectDemo; title: string }) {
+  const ref = useRef<HTMLIFrameElement>(null);
+  const { ready } = useProductDemo();
+  const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    const frame = ref.current;
+    if (!frame) return;
+    return attachProductDemo(frame, demo.origin);
+  }, [demo.origin]);
+
+  // The first scene has painted; let it settle, then fade it over the poster.
+  useEffect(() => {
+    if (!ready) return;
+    const timer = window.setTimeout(() => setSettled(true), 250);
+    return () => {
+      window.clearTimeout(timer);
+      setSettled(false);
+    };
+  }, [ready]);
+  const shown = ready && settled;
+
+  return (
+    <iframe
+      ref={ref}
+      src={demo.phoneUrl}
+      title={title}
+      sandbox={FRAME_SANDBOX}
+      tabIndex={-1}
+      onLoad={greetProductDemo}
+      // Runtime value: the fade-in once the embed reports ready.
+      style={{ opacity: shown ? 1 : 0 }}
+    />
+  );
+}
+
 interface InnerScreenProps {
   rig: FoldRig;
   /** The union of both inner screens as measured from the mesh. */
@@ -63,6 +113,7 @@ const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
  */
 export function InnerScreen({ rig, metrics, current, near, onOpen }: InnerScreenProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const demoIndex = useRef(projects.findIndex((project) => project.demo));
   const clock = useBangkokTime("short");
   const day = useBangkokTime("menubar");
 
@@ -82,6 +133,10 @@ export function InnerScreen({ rig, metrics, current, near, onOpen }: InnerScreen
       // rendering (and animating) a hidden cross-origin iframe, so a page
       // would start its entrance animation only when first shown and be
       // half-drawn on screen. Opacity hides it without that.
+      // The demo plays only while its own screen is open and showing.
+      setProductDemoActive(
+        open && demoIndex.current >= 0 && (rig.frames[demoIndex.current] ?? 0) > 0.5,
+      );
       const exists = rig.show > 0.5 ? "visible" : "hidden";
       if (root.style.visibility !== exists) root.style.visibility = exists;
       root.querySelectorAll<HTMLElement>("[data-preview]").forEach((el, i) => {
@@ -114,7 +169,10 @@ export function InnerScreen({ rig, metrics, current, near, onOpen }: InnerScreen
     };
     apply();
     gsap.ticker.add(apply);
-    return () => gsap.ticker.remove(apply);
+    return () => {
+      gsap.ticker.remove(apply);
+      setProductDemoActive(false);
+    };
   }, [rig]);
 
   const active = current >= 0 ? projects[current] : null;
@@ -133,11 +191,12 @@ export function InnerScreen({ rig, metrics, current, near, onOpen }: InnerScreen
     <div ref={rootRef} className={styles.inner} style={size} data-inner>
       {projects.map((project, i) => (
         <div key={project.id} className={styles.frame} data-preview data-project={project.id}>
-          {near &&
-          (i === current || i === current + 1) &&
-          project.frameable &&
-          project.frameUrl ? (
-            <LiveFrame url={project.frameUrl} title={`${project.name} homepage`} />
+          {near && (i === current || i === current + 1) && project.frameable && project.frameUrl ? (
+            project.demo ? (
+              <DemoFrame demo={project.demo} title={`${project.name} live demo`} />
+            ) : (
+              <LiveFrame url={project.frameUrl} title={`${project.name} homepage`} />
+            )
           ) : null}
         </div>
       ))}

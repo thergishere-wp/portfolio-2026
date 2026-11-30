@@ -17,6 +17,21 @@ export interface ProjectStat {
   label: string;
 }
 
+/**
+ * A live, auto-playing demo of the product, served by the product's own
+ * /embed/demo route and shown in ONE iframe (no product code is copied here).
+ * The embed only reports `ready` once its first scene has painted; until then
+ * (and if it never does) the poster stays.
+ */
+export interface ProjectDemo {
+  /** The origin that serves the embed. Messages are posted to and accepted from it only. */
+  origin: string;
+  /** Bare player for the phone: no scene tabs, started and paused by the portfolio. */
+  phoneUrl: string;
+  /** Interactive tour (scene tabs, autoplay) for the expanded viewer. */
+  tourUrl: string;
+}
+
 export interface Project {
   id: ProjectId;
   name: string;
@@ -41,7 +56,18 @@ export interface Project {
   viewerNote: string | null;
   /** Shown in the expanded viewer. */
   stats?: ProjectStat[];
+  /** When set, the phone and the viewer play this demo instead of the home page. */
+  demo?: ProjectDemo;
 }
+
+/**
+ * Where Kai-Flo's embed lives. Only the Live scenes are listed: unfinished
+ * ones (Being built / Coming soon) are not shown here as if they shipped.
+ * NEXT_PUBLIC_KAIFLO_EMBED_ORIGIN exists so tests can point at a local mock;
+ * leave it unset in production.
+ */
+const KAIFLO_ORIGIN = process.env.NEXT_PUBLIC_KAIFLO_EMBED_ORIGIN ?? "https://www.kaiflo.app";
+const KAIFLO_SCENES = "kaio,tasks,timetable,admissions";
 
 export const projectsAct = {
   eyebrow: "06 — Selected work",
@@ -62,16 +88,23 @@ export const projects: Project[] = [
     id: "kaiflo",
     name: "Kai-Flo",
     domain: "kaiflo.app",
-    liveUrl: "https://kaiflo.app/",
-    frameUrl: "https://kaiflo.app/",
+    liveUrl: "https://www.kaiflo.app/",
+    // The phone frames the demo embed, not the home page (the home page is
+    // about to forbid framing). check:frameable tests this URL's headers.
+    frameUrl: `${KAIFLO_ORIGIN}/embed/demo?scenes=${KAIFLO_SCENES}&mode=phone&autoplay=0`,
     frameable: true,
+    demo: {
+      origin: KAIFLO_ORIGIN,
+      phoneUrl: `${KAIFLO_ORIGIN}/embed/demo?scenes=${KAIFLO_SCENES}&mode=phone&autoplay=0`,
+      tourUrl: `${KAIFLO_ORIGIN}/embed/demo?scenes=${KAIFLO_SCENES}&mode=tour&autoplay=1`,
+    },
     shot: "/shots/kaiflo.png",
     status: "production",
     overview:
       "One platform for running an organisation's people, operations and academics. In production with two Siam University units.",
     tags: ["Next.js", "Supabase", "Postgres RLS", "Claude API"],
     viewerNote:
-      "The public landing page. The platform itself is private; a demo with fictional data is on the way.",
+      "A live demo of the product with fictional data. The platform itself is private.",
     stats: [
       { value: "144", label: "database tables, all row-level secured" },
       { value: "223", label: "security policies" },
