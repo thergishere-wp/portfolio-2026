@@ -6,6 +6,7 @@ import Image from "next/image";
 import type { Project } from "@/content/projects";
 import { cn } from "@/lib/cn";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { setProductDemoSuspended } from "@/lib/product-demo";
 import { useLenis } from "@/lib/smooth-scroll";
 import { FRAME_SANDBOX } from "./frame";
 import styles from "./ProjectViewer.module.css";
@@ -41,6 +42,14 @@ export function ProjectViewer({
 
   // Captured on the first render, before the open animation moves focus.
   const [opener] = useState(() => document.activeElement);
+
+  // The phone's copy of the demo rests while the full-size one is open.
+  const hasDemo = Boolean(project.demo);
+  useEffect(() => {
+    if (!hasDemo) return;
+    setProductDemoSuspended(true);
+    return () => setProductDemoSuspended(false);
+  }, [hasDemo]);
 
   // Pause smooth scroll while open, and hand focus back on the way out.
   useEffect(() => {
@@ -151,7 +160,7 @@ export function ProjectViewer({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open in new tab ↗
+              {project.demo ? `Open ${project.domain} ↗` : "Open in new tab ↗"}
             </a>
           ) : null}
           <button
@@ -165,7 +174,19 @@ export function ProjectViewer({
         </div>
         <div className={styles.body}>
           <div className={styles.stage}>
-            {project.frameable && project.frameUrl ? (
+            {project.demo ? (
+              // The product's own tour, at its design size (1024:762), letterboxed.
+              // No referrerPolicy: the embed checks who is framing it.
+              <div className={styles.demoWrap}>
+                <iframe
+                  className={styles.demo}
+                  src={project.demo.tourUrl}
+                  title={`${project.name} live demo (interactive)`}
+                  sandbox={FRAME_SANDBOX}
+                  allow="fullscreen"
+                />
+              </div>
+            ) : project.frameable && project.frameUrl ? (
               <iframe
                 className={styles.frame}
                 src={project.frameUrl}
