@@ -91,12 +91,12 @@ export const projects: Project[] = [
     liveUrl: "https://www.kaiflo.app/",
     // The phone frames the demo embed, not the home page (the home page is
     // about to forbid framing). check:frameable tests this URL's headers.
-    frameUrl: `${KAIFLO_ORIGIN}/embed/demo?scenes=${KAIFLO_SCENES}&mode=phone&autoplay=0`,
+    frameUrl: `${KAIFLO_ORIGIN}/embed/demo?scenes=${KAIFLO_SCENES}&mode=phone&autoplay=0&controls=0&fit=fill`,
     frameable: true,
     demo: {
       origin: KAIFLO_ORIGIN,
-      phoneUrl: `${KAIFLO_ORIGIN}/embed/demo?scenes=${KAIFLO_SCENES}&mode=phone&autoplay=0`,
-      tourUrl: `${KAIFLO_ORIGIN}/embed/demo?scenes=${KAIFLO_SCENES}&mode=tour&autoplay=1`,
+      phoneUrl: `${KAIFLO_ORIGIN}/embed/demo?scenes=${KAIFLO_SCENES}&mode=phone&autoplay=0&controls=0&fit=fill`,
+      tourUrl: `${KAIFLO_ORIGIN}/embed/demo?scenes=${KAIFLO_SCENES}&mode=tour&autoplay=1&fit=fill`,
     },
     shot: "/shots/kaiflo.png",
     status: "production",
