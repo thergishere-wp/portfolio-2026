@@ -70,7 +70,8 @@
   container-type: size;
   display: grid;
   place-items: center;
-  background: #0b0b0d;
+  /* Matches the embed's own backdrop, so the letterbox bars do not read as a frame. */
+  background: #e9f1f0;
 }
 .demo {
   display: block;
@@ -78,7 +79,7 @@
   /* Fit inside whatever the stage leaves, whatever the footer's height. */
   width: min(100cqw, calc(100cqh * 1024 / 762));
   border: 0;
-  background: #0b0b0d;
+  background: #e9f1f0;
 }
 .shot {
   object-fit: cover;
